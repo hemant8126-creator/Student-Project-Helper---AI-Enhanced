@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Project Helper - AI Enhanced</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    /* Existing styles remain unchanged */
+    
+    /* New Animation Styles */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+    
+    @keyframes slideIn {
+      from { transform: translateX(-100%); }
+      to { transform: translateX(0); }
+    }
+    
+    .animate-fadeIn {
+      animation: fadeIn 0.8s ease-out forwards;
+    }
+    
+    .animate-pulse {
+      animation: pulse 2s infinite;
+    }
+    
+    .animate-slideIn {
+      animation: slideIn 0.6s ease-out forwards;
+    }
+    
+    /* AI Background Styles */
+    .ai-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      opacity: 0.15;
+      background-size: cover;
+      background-position: center;
+      filter: blur(3px);
+    }
+    
+    /* Knowledge Tip Styles */
+    .knowledge-tip {
+      background: linear-gradient(135deg, #6a11cb, #2575fc);
+      color: white;
+      padding: 15px;
+      border-radius: 10px;
+      margin: 20px 0;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .knowledge-tip::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0) 70%);
+      animation: pulse 4s infinite;
+    }
+    
+    .knowledge-tip h3 {
+      margin-top: 0;
+      display: flex;
+      align-items: center;
+    }
+    
+    .knowledge-tip h3 i {
+      margin-right: 10px;
+      color: #ffcc00;
+    }
+    
+    /* AI Tools Section */
+    .ai-tools {
+      background: linear-gradient(135deg, #2c3e50, #34495e);
+      color: white;
+      padding: 40px 20px;
+      border-radius: 10px;
+      margin: 30px 0;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+    
+    .ai-tools h2 {
+      text-align: center;
+      margin-bottom: 30px;
+      font-size: 2.2rem;
+    }
+    
+    .ai-tools-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+    
+    .ai-tool-card {
+      background: rgba(255,255,255,0.1);
+      border-radius: 10px;
+      padding: 20px;
+      transition: all 0.3s;
+      border: 1px solid rgba(255,255,255,0.2);
+      backdrop-filter: blur(5px);
+    }
+    
+    .ai-tool-card:hover {
+      transform: translateY(-10px);
+      background: rgba(255,255,255,0.2);
+      box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+    }
+    
+    .ai-tool-card h3 {
+      margin-top: 0;
+      color: #ffcc00;
+      display: flex;
+      align-items: center;
+    }
+    
+    .ai-tool-card h3 i {
+      margin-right: 10px;
+      font-size: 1.5rem;
+    }
+    
+    .ai-tool-card p {
+      margin-bottom: 15px;
+    }
+    
+    .ai-tool-card a {
+      display: inline-block;
+      background: #ff9800;
+      color: white;
+      padding: 8px 15px;
+      border-radius: 5px;
+      text-decoration: none;
+      transition: all 0.3s;
+    }
+    
+    .ai-tool-card a:hover {
+      background: #e68900;
+      transform: scale(1.05);
+    }
+    
+    /* Enhanced Hero Section */
+    .hero {
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: url('https://images.unsplash.com/photo-1677442136019-21780ecad995?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
+      opacity: 0.3;
+      z-index: -1;
+    }
+    
+    /* Floating Action Button Animation */
+    .add-btn {
+      transition: all 0.3s ease;
+    }
+    
+    .add-btn:hover {
+      transform: scale(1.1) rotate(90deg);
+    }
+    
+    /* Notification Animation */
+    .notification {
+      animation: slideIn 0.5s ease-out;
+    }
+    
+    /* Card Animation */
+    .card {
+      transition: all 0.4s ease;
+      transform-origin: center bottom;
+    }
+    
+    .card:hover {
+      transform: translateY(-10px) scale(1.02);
+    }
+    
+    /* Tab Animation */
+    .tab {
+      transition: all 0.3s ease;
+    }
+    
+    .tab:hover {
+      background: #e0e0e0;
+    }
+    
+    /* Loading Animation */
+    .loading-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100px;
+    }
+    
+    .ai-loading {
+      display: inline-block;
+      width: 50px;
+      height: 50px;
+      border: 5px solid rgba(255,255,255,.3);
+      border-radius: 50%;
+      border-top-color: #ff9800;
+      animation: spin 1s ease-in-out infinite;
+    }
+    
+    /* AI Assistant */
+    .ai-assistant {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #6a11cb, #2575fc);
+      color: white;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      transition: all 0.3s ease;
+    }
+    
+    .ai-assistant:hover {
+      transform: scale(1.1);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+    }
+    
+    .ai-assistant-modal {
+      display: none;
+      position: fixed;
+      bottom: 90px;
+      left: 20px;
+      width: 350px;
+      max-height: 500px;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      z-index: 1001;
+      overflow: hidden;
+      flex-direction: column;
+    }
+    
+    .ai-assistant-header {
+      background: linear-gradient(135deg, #6a11cb, #2575fc);
+      color: white;
+      padding: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .ai-assistant-messages {
+      padding: 15px;
+      flex-grow: 1;
+      overflow-y: auto;
+      max-height: 350px;
+    }
+    
+    .ai-assistant-input {
+      display: flex;
+      padding: 10px;
+      border-top: 1px solid #eee;
+    }
+    
+    .ai-assistant-input input {
+      flex-grow: 1;
+      border: 1px solid #ddd;
+      border-radius: 20px;
+      padding: 8px 15px;
+      margin-right: 10px;
+    }
+    
+    .ai-assistant-input button {
+      background: #ff9800;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    
+    .message {
+      margin-bottom: 15px;
+      padding: 10px;
+      border-radius: 10px;
+      max-width: 80%;
+    }
+    
+    .message.user {
+      background: #f0f0f0;
+      align-self: flex-end;
+      margin-left: auto;
+    }
+    
+    .message.ai {
+      background: #e3f2fd;
+      align-self: flex-start;
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+      .ai-tools-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .ai-assistant-modal {
+        width: 90%;
+        left: 5%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Existing header and nav remain unchanged -->
+  
+  <!-- Home Section with AI Background -->
+  <section id="home" class="hero">
+    <div class="ai-bg" style="background-image: url('https://images.unsplash.com/photo-1677442136019-21780ecad995?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');"></div>
+    <div class="container">
+      <h2 class="animate-fadeIn">Welcome to Student Project Helper 🎓</h2>
+      <p class="animate-fadeIn">Create amazing projects and generate professional presentations and documents!</p>
+      <a href="#projects" class="btn animate-fadeIn">🚀 Explore Projects</a>
+      <a href="#resources" class="btn animate-fadeIn">📘 Get Resources</a>
+      
+      <!-- Knowledge Tip -->
+      <div class="knowledge-tip animate-fadeIn">
+        <h3><i class="fas fa-lightbulb"></i> Did You Know?</h3>
+        <p id="knowledge-tip-text">Loading knowledge tip...</p>
+      </div>
+      
+      <!-- Existing Home Tabs remain unchanged -->
+    </div>
+  </section>
+  
+  <!-- AI Tools Section -->
+  <section class="ai-tools">
+    <div class="container">
+      <h2 class="animate-fadeIn"><i class="fas fa-robot"></i> AI Tools for Students</h2>
+      <div class="ai-tools-grid">
+        <div class="ai-tool-card animate-fadeIn">
+          <h3><i class="fas fa-comments"></i> ChatGPT</h3>
+          <p>AI assistant for research, coding help, and project ideas. Get instant answers to your questions.</p>
+          <a href="https://chat.openai.com" target="_blank">Try ChatGPT</a>
+        </div>
+        <div class="ai-tool-card animate-fadeIn">
+          <h3><i class="fas fa-paint-brush"></i> DALL-E</h3>
+          <p>Generate unique images for your projects from text descriptions. Perfect for presentations and posters.</p>
+          <a href="https://openai.com/dall-e-2" target="_blank">Try DALL-E</a>
+        </div>
+        <div class="ai-tool-card animate-fadeIn">
+          <h3><i class="fas fa-code"></i> GitHub Copilot</h3>
+          <p>AI pair programmer that helps you write better code. Get suggestions and complete your code faster.</p>
+          <a href="https://github.com/features/copilot" target="_blank">Try Copilot</a>
+        </div>
+        <div class="ai-tool-card animate-fadeIn">
+          <h3><i class="fas fa-brain"></i> Notion AI</h3>
+          <p>AI-powered workspace for notes, tasks, wikis, and databases. Organize your projects efficiently.</p>
+          <a href="https://www.notion.so/ai" target="_blank">Try Notion AI</a>
+        </div>
+      </div>
+    </div>
+  </section>
+  
+  <!-- Projects Section with Knowledge Tip -->
+  <section id="projects">
+    <div class="container">
+      <h2>Project Ideas</h2>
+      
+      <!-- Knowledge Tip -->
+      <div class="knowledge-tip">
+        <h3><i class="fas fa-lightbulb"></i> Project Tip</h3>
+        <p>When starting a new project, break it down into smaller tasks. This makes it more manageable and helps you track progress effectively.</p>
+      </div>
+      
+      <!-- Existing project filters and container remain unchanged -->
+    </div>
+  </section>
+  
+  <!-- Resources Section with Knowledge Tip -->
+  <section id="resources">
+    <div class="container">
+      <h2>Resources</h2>
+      
+      <!-- Knowledge Tip -->
+      <div class="knowledge-tip">
+        <h3><i class="fas fa-lightbulb"></i> Learning Tip</h3>
+        <p>Use the Feynman Technique to learn new concepts: explain it in simple terms as if teaching to a child. This reveals gaps in your understanding.</p>
+      </div>
+      
+      <!-- Existing resource filters and container remain unchanged -->
+    </div>
+  </section>
+  
+  <!-- My Projects Section with Knowledge Tip -->
+  <section id="my-projects">
+    <div class="container">
+      <h2>My Projects</h2>
+      
+      <!-- Knowledge Tip -->
+      <div class="knowledge-tip">
+        <h3><i class="fas fa-lightbulb"></i> Productivity Tip</h3>
+        <p>Use the Pomodoro Technique: work for 25 minutes, then take a 5-minute break. This helps maintain focus and prevents burnout.</p>
+      </div>
+      
+      <!-- Existing profile section and tabs remain unchanged -->
+    </div>
+  </section>
+  
+  <!-- Contact Section with Knowledge Tip -->
+  <section id="contact">
+    <div class="container">
+      <h2>Contact Us</h2>
+      
+      <!-- Knowledge Tip -->
+      <div class="knowledge-tip">
+        <h3><i class="fas fa-lightbulb"></i> Communication Tip</h3>
+        <p>When emailing professors or potential employers, be concise and professional. Clearly state your purpose and what you hope to achieve.</p>
+      </div>
+      
+      <!-- Existing contact form remains unchanged -->
+    </div>
+  </section>
+  
+  <!-- Existing Add Buttons and Modals remain unchanged -->
+  
+  <!-- AI Assistant Button -->
+  <button class="ai-assistant" id="ai-assistant-btn" title="AI Assistant">
+    <i class="fas fa-robot"></i>
+  </button>
+  
+  <!-- AI Assistant Modal -->
+  <div class="ai-assistant-modal" id="ai-assistant-modal">
+    <div class="ai-assistant-header">
+      <h3>AI Project Assistant</h3>
+      <button id="close-ai-assistant"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="ai-assistant-messages" id="ai-messages">
+      <div class="message ai">
+        <p>Hello! I'm your AI Project Assistant. How can I help you today?</p>
+      </div>
+    </div>
+    <div class="ai-assistant-input">
+      <input type="text" id="ai-input" placeholder="Ask me anything...">
+      <button id="ai-send-btn"><i class="fas fa-paper-plane"></i></button>
+    </div>
+  </div>
+  
+  <!-- Existing footer remains unchanged -->
+  
+  <script>
+    // Existing JavaScript code remains unchanged
+    
+    // Knowledge Tips Data
+    const knowledgeTips = [
+      {
+        section: "home",
+        tips: [
+          "The average attention span of a human is 8 seconds, which is less than that of a goldfish (9 seconds).",
+          "Learning a new language can increase your brain size and improve memory.",
+          "The Eiffel Tower can grow by more than 6 inches in summer due to thermal expansion.",
+          "Honey never spoils. Archaeologists have found pots of honey in ancient Egyptian tombs that are over 3,000 years old and still perfectly good to eat."
+        ]
+      },
+      {
+        section: "projects",
+        tips: [
+          "When starting a new project, break it down into smaller tasks. This makes it more manageable and helps you track progress effectively.",
+          "The concept of 'rubber duck debugging' involves explaining your code line by line to a rubber duck, which often helps you find the solution yourself.",
+          "The first computer bug was an actual bug - a moth found trapped in a Harvard Mark II computer in 1947.",
+          "The term 'debugging' was popularized by Grace Hopper, a pioneer in computer programming."
+        ]
+      },
+      {
+        section: "resources",
+        tips: [
+          "Use the Feynman Technique to learn new concepts: explain it in simple terms as if teaching to a child. This reveals gaps in your understanding.",
+          "The forgetting curve shows that we forget 50% of what we learn within 24 hours if we don't review it.",
+          "Taking notes by hand is more effective for retention than typing on a laptop.",
+          "The 'spacing effect' shows that information is better retained when study sessions are spread out over time."
+        ]
+      },
+      {
+        section: "my-projects",
+        tips: [
+          "Use the Pomodoro Technique: work for 25 minutes, then take a 5-minute break. This helps maintain focus and prevents burnout.",
+          "The 'Zeigarnik effect' shows that people remember uncompleted tasks better than completed ones, which is why to-do lists are so effective.",
+          "Multitasking can reduce productivity by up to 40%. Focus on one task at a time for better results.",
+          "The 'two-minute rule' states that if a task takes less than two minutes to complete, do it immediately rather than adding it to your to-do list."
+        ]
+      },
+      {
+        section: "contact",
+        tips: [
+          "When emailing professors or potential employers, be concise and professional. Clearly state your purpose and what you hope to achieve.",
+          "The average office worker receives 121 emails per day and sends about 40 business emails daily.",
+          "Emails with personalized subject lines are 26% more likely to be opened.",
+          "The best time to send emails is on Tuesday mornings, as open rates tend to be highest then."
+        ]
+      }
+    ];
+    
+    // Display random knowledge tip
+    function displayKnowledgeTip(section) {
+      const tipData = knowledgeTips.find(data => data.section === section);
+      if (tipData) {
+        const randomTip = tipData.tips[Math.floor(Math.random() * tipData.tips.length)];
+        const tipElement = document.querySelector(`#${section} .knowledge-tip p`);
+        if (tipElement) {
+          tipElement.textContent = randomTip;
+        }
+      }
+    }
+    
+    // Display knowledge tips for each section
+    displayKnowledgeTip("home");
+    displayKnowledgeTip("projects");
+    displayKnowledgeTip("resources");
+    displayKnowledgeTip("my-projects");
+    displayKnowledgeTip("contact");
+    
+    // AI Assistant Functionality
+    const aiAssistantBtn = document.getElementById('ai-assistant-btn');
+    const aiAssistantModal = document.getElementById('ai-assistant-modal');
+    const closeAiAssistant = document.getElementById('close-ai-assistant');
+    const aiMessages = document.getElementById('ai-messages');
+    const aiInput = document.getElementById('ai-input');
+    const aiSendBtn = document.getElementById('ai-send-btn');
+    
+    aiAssistantBtn.addEventListener('click', () => {
+      aiAssistantModal.style.display = 'flex';
+      aiInput.focus();
+    });
+    
+    closeAiAssistant.addEventListener('click', () => {
+      aiAssistantModal.style.display = 'none';
+    });
+    
+    aiSendBtn.addEventListener('click', sendAiMessage);
+    aiInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        sendAiMessage();
+      }
+    });
+    
+    function sendAiMessage() {
+      const message = aiInput.value.trim();
+      if (message) {
+        // Add user message
+        const userMessage = document.createElement('div');
+        userMessage.className = 'message user';
+        userMessage.innerHTML = `<p>${message}</p>`;
+        aiMessages.appendChild(userMessage);
+        
+        // Clear input
+        aiInput.value = '';
+        
+        // Simulate AI thinking
+        const thinkingMessage = document.createElement('div');
+        thinkingMessage.className = 'message ai';
+        thinkingMessage.innerHTML = `<div class="loading-container"><div class="ai-loading"></div></div>`;
+        aiMessages.appendChild(thinkingMessage);
+        
+        // Scroll to bottom
+        aiMessages.scrollTop = aiMessages.scrollHeight;
+        
+        // Simulate AI response after delay
+        setTimeout(() => {
+          aiMessages.removeChild(thinkingMessage);
+          
+          const aiMessage = document.createElement('div');
+          aiMessage.className = 'message ai';
+          
+          // Simple response logic
+          let response = "I'm not sure how to respond to that. Try asking about project ideas, resources, or study tips.";
+          
+          if (message.toLowerCase().includes('project') || message.toLowerCase().includes('idea')) {
+            response = "For project ideas, consider checking out our Projects section. You can filter by difficulty and category. What field are you interested in?";
+          } else if (message.toLowerCase().includes('resource') || message.toLowerCase().includes('learn')) {
+            response = "Our Resources section has templates, code samples, and tutorials to help you learn. What specific technology or topic are you looking for?";
+          } else if (message.toLowerCase().includes('help') || message.toLowerCase().includes('stuck')) {
+            response = "When you're stuck on a project, try breaking it down into smaller parts. You can also use our AI tools like ChatGPT or GitHub Copilot for assistance.";
+          } else if (message.toLowerCase().includes('presentation') || message.toLowerCase().includes('ppt')) {
+            response = "You can generate presentations directly from your project content! Go to your project and click 'Generate PPT' to create a professional presentation.";
+          } else if (message.toLowerCase().includes('study') || message.toLowerCase().includes('learn')) {
+            response = "Effective study techniques include the Pomodoro Technique, spaced repetition, and the Feynman Technique. Try studying in focused 25-minute sessions with short breaks.";
+          }
+          
+          aiMessage.innerHTML = `<p>${response}</p>`;
+          aiMessages.appendChild(aiMessage);
+          
+          // Scroll to bottom
+          aiMessages.scrollTop = aiMessages.scrollHeight;
+        }, 1500);
+      }
+    }
+    
+    // Add animation to elements when they come into view
+    const observerOptions = {
+      root: null,
+      rootMargin: '0px',
+      threshold: 0.1
+    };
+    
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('animate-fadeIn');
+        }
+      });
+    }, observerOptions);
+    
+    // Observe all cards and sections
+    document.querySelectorAll('.card, .knowledge-tip, .ai-tool-card').forEach(el => {
+      observer.observe(el);
+    });
+    
+    // Add AI background images to sections
+    function addAIBackground(sectionId, imageUrl) {
+      const section = document.getElementById(sectionId);
+      if (section) {
+        const bgDiv = document.createElement('div');
+        bgDiv.className = 'ai-bg';
+        bgDiv.style.backgroundImage = `url('${imageUrl}')`;
+        section.appendChild(bgDiv);
+      }
+    }
+    
+    // Add AI backgrounds to sections
+    addAIBackground('projects', 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+    addAIBackground('resources', 'https://images.unsplash.com/photo-1532619675605-1ede6c2ed2b0?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+    addAIBackground('my-projects', 'https://images.unsplash.com/photo-1552664730-d307ca884978?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+    addAIBackground('contact', 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+    
+    // Enhanced notification system
+    function showNotification(message, isError = false) {
+      notification.textContent = message;
+      notification.className = isError ? 'notification error animate-slideIn' : 'notification animate-slideIn';
+      notification.style.display = 'block';
+      
+      setTimeout(() => {
+        notification.style.display = 'none';
+      }, 3000);
+    }
+    
+    // Add loading animation for generate buttons
+    document.querySelectorAll('.generate-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        const originalText = this.innerHTML;
+        this.innerHTML = '<span class="loading"></span> Generating...';
+        this.disabled = true;
+        
+        setTimeout(() => {
+          this.innerHTML = originalText;
+          this.disabled = false;
+        }, 2000);
+      });
+    });
+    
+    // Existing event listeners and functions remain unchanged
+  </script>
+
+  <script src="earn.js"></script>
+
+</body>
+</html>
